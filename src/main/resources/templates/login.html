@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Iniciar sesión')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('login')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section class="caja-login">
+            <h2 class="titulo-seccion">Iniciar sesión</h2>
+            <p class="titulo-seccion">Entra con tu nombre de usuario (número de control o RFC) y tu contraseña.</p>
+
+            <div th:if="${param.error}" class="alert danger" role="alert">Usuario o contraseña incorrectos, o la cuenta está dada de baja.</div>
+            <div th:if="${param.logout}" class="alert info" role="alert">Cerraste sesión correctamente.</div>
+
+            <form th:action="@{/login}" method="post" class="panel">
+              <div class="form-field">
+                <label for="username">Usuario</label>
+                <input type="text" name="username" id="username" autofocus required autocomplete="username" />
+              </div>
+              <div class="form-field">
+                <label for="password">Contraseña</label>
+                <input type="password" name="password" id="password" required autocomplete="current-password" />
+              </div>
+              <div class="barra-acciones fin">
+                <button type="submit" class="button"><i class="fas fa-sign-in-alt"></i>Entrar</button>
+              </div>
+            </form>
+            <p class="ayuda titulo-seccion">¿No tienes cuenta? Solicítala al administrador del sistema.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,41 @@
+version: '3'
+
+services:
+  eventoitch:
+    #Nombre del directorio/contexto donde está el Dockerfile para el servicio
+    build: .
+    mem_limit: 512m
+    #Mapeo del puerto de la aplicación (9091) al puerto del host (9091)
+    ports:
+      - "9091:9091"
+    environment:
+      DB_URL: jdbc:mysql://eventoitch_db:3306/tspproyecto?createDatabaseIfNotExist=true&serverTimezone=America/Mexico_City&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER_NAME: root
+      DB_PASSWORD: 134567
+      #Fotos de espacios y usuarios (carpeta imagenes del proyecto)
+      RUTA_IMAGENES: /app/imagenes/
+      TZ: America/Mexico_City
+    volumes:
+      - ./imagenes:/app/imagenes
+    restart: always
+    depends_on:
+      - eventoitch_db
+
+  eventoitch_db:
+    image: mysql:8.3
+    #3307 en el host para no chocar con el MySQL que ya está instalado en la computadora (3306)
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 134567
+      MYSQL_DATABASE: tspproyecto
+      TZ: America/Mexico_City
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      #La primera vez que se crea el contenedor carga el script con tablas y datos de prueba
+      - ./bd/tspproyecto.sql:/docker-entrypoint-initdb.d/tspproyecto.sql
+      - datos_eventoitch:/var/lib/mysql
+    restart: always
+
+volumes:
+  datos_eventoitch:

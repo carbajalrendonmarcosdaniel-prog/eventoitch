@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Asistencia')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('asistencia')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Asistencia</h2>
+            <p>Elige el evento y pasa lista. Se abre 30 minutos antes de que empiece y se cierra al terminar;
+              el administrador puede corregir los registros.</p>
+
+            <div th:if="${modoPrueba}" class="alert info"><i class="fas fa-flask"></i>
+              Modo de prueba activo: puedes pasar lista a cualquier evento, en días pasados y fuera de horario
+              (<code>eventoitch.asistencia.modo-prueba=true</code>).</div>
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <!-- ===================== PASO 1: elegir evento ===================== -->
+            <th:block th:if="${evento == null}">
+              <h3>Eventos de hoy · <span th:text="${#temporals.format(hoy, 'dd/MM/yyyy')}"></span></h3>
+              <div class="cartelera" th:unless="${#lists.isEmpty(sesiones)}">
+                <article class="tarjeta-evento" th:each="s : ${sesiones}">
+                  <div>
+                    <span class="badge" th:classappend="${s.estado == 'ABIERTA'} ? 'ok' : (${s.estado == 'CERRADA'} ? 'danger' : 'warn')"
+                          th:text="${s.estado == 'ABIERTA'} ? 'Pase de lista abierto' : (${s.estado == 'CERRADA'} ? 'Cerrado' : 'Abre a las ' + ${#temporals.format(s.apertura, 'HH:mm')})"></span>
+                  </div>
+                  <h3 th:text="${s.evento.titulo}"></h3>
+                  <ul class="datos">
+                    <li><i class="fas fa-clock"></i><span th:text="${#temporals.format(s.agenda.horaInicio, 'HH:mm') + ' a ' + #temporals.format(s.agenda.horaFin, 'HH:mm')}"></span></li>
+                    <li><i class="fas fa-map-marker-alt"></i><span th:text="${s.agenda.espacio?.nombre}"></span></li>
+                    <li><i class="fas fa-user-check"></i><span th:text="${'Presentes: ' + s.presentes + ' de ' + s.inscritos}"></span></li>
+                  </ul>
+                  <a th:href="@{/asistencia/listaasistencia(eventoId=${s.evento.id})}" class="button tarjeta-accion">
+                    <i class="fas fa-clipboard-list"></i>Pasar lista</a>
+                </article>
+              </div>
+              <div th:if="${#lists.isEmpty(sesiones)}" class="alert info">Hoy no hay eventos programados.</div>
+
+              <form class="panel" th:action="@{/asistencia/listaasistencia}" method="get">
+                <div class="form-field">
+                  <label for="eventoHist" th:text="${modoPrueba} ? 'Pasar lista o ver el historial de cualquier evento' : 'Ver el historial de asistencia de un evento'"></label>
+                  <select name="eventoId" id="eventoHist" required>
+                    <option value="">Seleccione un evento...</option>
+                    <option th:each="ev : ${eventos}" th:value="${ev.id}" th:text="${ev.titulo}"></option>
+                  </select>
+                </div>
+                <button type="submit" class="button small with-text"><i class="fas fa-history"></i>Abrir</button>
+              </form>
+            </th:block>
+
+            <!-- ===================== Evento seleccionado ===================== -->
+            <th:block th:if="${evento != null}">
+              <div class="barra-acciones">
+                <div>
+                  <h3 class="sin-margen" th:text="${evento.titulo}"></h3>
+                  <span th:if="${sesion != null}" th:text="${'Hoy de ' + #temporals.format(sesion.agenda.horaInicio, 'HH:mm') + ' a ' + #temporals.format(sesion.agenda.horaFin, 'HH:mm') + ' · ' + sesion.agenda.espacio?.nombre}"></span>
+                </div>
+                <a th:href="@{/asistencia/listaasistencia}" class="button alt"><i class="fas fa-arrow-left"></i>Cambiar de evento</a>
+              </div>
+
+              <!-- PASO 2: pase de lista de hoy -->
+              <th:block th:if="${lista != null}">
+                <div class="resumen-cupo">
+                  <span class="badge ok" th:text="${'Presentes: ' + presentesHoy + ' de ' + lista.size()}"></span>
+                  <span th:if="${sesion != null}" class="badge"
+                        th:classappend="${sesion.estado == 'ABIERTA'} ? 'ok' : (${sesion.estado == 'CERRADA'} ? 'danger' : 'warn')"
+                        th:text="${sesion.estado == 'ABIERTA'} ? 'Pase de lista abierto' : (${sesion.estado == 'CERRADA'} ? 'Pase de lista cerrado' : 'Abre a las ' + ${#temporals.format(sesion.apertura, 'HH:mm')})"></span>
+                </div>
+
+                <form class="panel pase-qr" th:action="@{/asistencia/validar-qr}" method="post">
+                  <input type="hidden" name="eventoId" th:value="${evento.id}" />
+                  <div class="form-field">
+                    <label for="codigoHash"><i class="fas fa-qrcode"></i> Escanea o pega el código QR y presiona Enter</label>
+                    <input type="text" name="codigoHash" id="codigoHash" placeholder="ITCH-EV..." autocomplete="off" autofocus required />
+                  </div>
+                  <div class="form-field" th:if="${modoPrueba}">
+                    <label for="fechaQr">Día (modo de prueba)</label>
+                    <input type="date" name="fechaAsistencia" id="fechaQr" th:value="${hoy}" />
+                  </div>
+                  <button type="submit" class="button"><i class="fas fa-check"></i>Registrar</button>
+                </form>
+
+                <div class="tabla-scroll">
+                  <table class="tabla">
+                    <thead>
+                      <tr><th>Participante</th><th>Tipo</th><th>No. control</th><th>Hoy</th><th>Pase de lista</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr th:each="f : ${lista}" th:classappend="${f.asistenciaHoy != null} ? 'presente'">
+                        <td><strong th:text="${f.inscripcion.estudiante}"></strong></td>
+                        <td><span class="badge info" th:text="${f.inscripcion.tipoParticipante}"></span></td>
+                        <td th:text="${f.inscripcion.numeroControl != null ? f.inscripcion.numeroControl : '-'}"></td>
+                        <td>
+                          <span th:if="${f.asistenciaHoy != null}" class="badge" th:classappend="${f.asistenciaHoy.asistio} ? 'ok' : 'danger'"
+                                th:text="${(f.asistenciaHoy.asistio ? 'Presente ' : 'Ausente ') + #temporals.format(f.asistenciaHoy.fechaHoraEntrada, 'HH:mm') + ' · ' + f.asistenciaHoy.metodoValidacion}"></span>
+                          <span th:if="${f.asistenciaHoy == null}" class="badge warn">Pendiente</span>
+                        </td>
+                        <td>
+                          <form th:if="${f.asistenciaHoy == null}" th:action="@{/asistencia/validar-manual}" method="post">
+                            <input type="hidden" name="inscripcionId" th:value="${f.inscripcion.id}" />
+                            <input type="hidden" name="eventoId" th:value="${evento.id}" />
+                            <input th:if="${modoPrueba}" type="hidden" name="fechaAsistencia" th:value="${hoy}" />
+                            <button type="submit" class="button small with-text"><i class="fas fa-user-check"></i>Presente</button>
+                          </form>
+                          <a th:if="${f.asistenciaHoy != null}" sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/asistencia/editar/{id}(id=${f.asistenciaHoy.id})}" class="button small alt" title="Corregir (administrador)"><i class="fas fa-edit"></i></a>
+                        </td>
+                      </tr>
+                      <tr th:if="${#lists.isEmpty(lista)}">
+                        <td colspan="5" class="vacio">Este evento no tiene participantes inscritos.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </th:block>
+
+              <div th:if="${lista == null}" class="alert info">Este evento no se realiza hoy: solo puedes consultar su historial.</div>
+
+              <!-- PASO 3: historial del evento por día -->
+              <h3>Historial de asistencia</h3>
+              <div class="filtro-dias" th:unless="${#lists.isEmpty(diasHistorial)}">
+                <a th:href="@{/asistencia/listaasistencia(eventoId=${evento.id})}" class="button small"
+                   th:classappend="${fechaHistorial != null} ? 'alt'">Todos los días</a>
+                <a th:each="d : ${diasHistorial}" th:href="@{/asistencia/listaasistencia(eventoId=${evento.id}, fecha=${d})}"
+                   class="button small" th:classappend="${fechaHistorial == null or !fechaHistorial.equals(d)} ? 'alt'"
+                   th:text="${#temporals.format(d, 'dd/MM')}"></a>
+              </div>
+              <div class="tabla-scroll">
+                <table class="tabla">
+                  <thead>
+                    <tr><th>Día</th><th>Participante</th><th>Hora de entrada</th><th>Método</th><th>Asistió</th><th>Operaciones</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="asist : ${historial}">
+                      <td th:text="${#temporals.format(asist.fechaAsistencia, 'dd/MM/yyyy')}"></td>
+                      <td><strong th:text="${asist.estudiante}"></strong></td>
+                      <td th:text="${#temporals.format(asist.fechaHoraEntrada, 'HH:mm')}"></td>
+                      <td><span class="badge" th:classappend="${asist.metodoValidacion.name() == 'QR'} ? 'ok' : 'warn'" th:text="${asist.metodoValidacion}"></span></td>
+                      <td><span class="badge" th:classappend="${asist.asistio} ? 'ok' : 'danger'" th:text="${asist.asistio} ? 'Sí' : 'No'"></span></td>
+                      <td>
+                        <div class="acciones">
+                          <a sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/asistencia/editar/{id}(id=${asist.id})}" class="button small" title="Editar (administrador)"><i class="fas fa-edit"></i></a>
+                          <a sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/asistencia/eliminar/{id}(id=${asist.id})}" class="button small alt" onclick="return confirm('¿Eliminar este registro de asistencia?');" title="Eliminar"><i class="fas fa-trash"></i></a>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(historial)}">
+                      <td colspan="6" class="vacio">Este evento no tiene asistencias registradas.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </th:block>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

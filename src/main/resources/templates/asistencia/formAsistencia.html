@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Editar asistencia')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('asistencia')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Editar asistencia</h2>
+            <p>Corrección del registro por parte del administrador.</p>
+
+            <dl class="detalle">
+              <div class="fila"><dt>Participante</dt><dd th:text="${asistencia.estudiante}"></dd></div>
+              <div class="fila"><dt>Evento</dt><dd th:text="${asistencia.evento?.titulo}"></dd></div>
+            </dl>
+
+            <form th:action="@{/asistencia/editar/{id}(id=${asistencia.id})}" method="post">
+              <div class="row gtr-50">
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="asistio">¿Asistió?</label>
+                    <select name="asistio" id="asistio">
+                      <option value="true" th:selected="${asistencia.asistio}">Sí</option>
+                      <option value="false" th:selected="${!asistencia.asistio}">No</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="metodoValidacion">Método</label>
+                    <select name="metodoValidacion" id="metodoValidacion">
+                      <option value="QR" th:selected="${asistencia.metodoValidacion.name() == 'QR'}">QR</option>
+                      <option value="MANUAL" th:selected="${asistencia.metodoValidacion.name() == 'MANUAL'}">MANUAL</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="fechaHoraEntrada">Fecha y hora de entrada</label>
+                    <input type="datetime-local" name="fechaHoraEntrada" id="fechaHoraEntrada"
+                           th:value="${#temporals.format(asistencia.fechaHoraEntrada, 'yyyy-MM-dd''T''HH:mm')}" required />
+                  </div>
+                </div>
+              </div>
+              <div class="barra-acciones">
+                <a th:href="@{/asistencia/listaasistencia(eventoId=${asistencia.evento.id})}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Guardar cambios</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

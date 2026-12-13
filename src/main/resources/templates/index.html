@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Inicio')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('inicio')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2 class="titulo-seccion">Próximos eventos</h2>
+            <p class="titulo-seccion">Eventos académicos, culturales, deportivos y tecnológicos del Instituto Tecnológico de Chilpancingo.</p>
+            <p class="titulo-seccion ayuda" sec:authorize="hasAuthority('ESTUDIANTE')">Pulsa «Inscribirme» en el evento que quieras; al confirmarse tu lugar se genera tu código QR.</p>
+            <p class="titulo-seccion ayuda" sec:authorize="hasAnyAuthority('DOCENTE','INVITADO')">Pulsa «Solicitar entrar» y el administrador aprobará tu inscripción.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <!-- Portada pública: eventos presentes y futuros, sin búsqueda -->
+            <div class="cartelera" th:unless="${#lists.isEmpty(agendas)}">
+              <article class="tarjeta-evento" th:each="ag : ${agendas}"
+                       th:style="${ag.evento.categoria != null} ? 'border-top-color: ' + ${ag.evento.categoria.colorIdentificador}">
+                <div>
+                  <span th:if="${ag.evento.categoria != null}" class="badge color"
+                        th:style="'background-color: ' + ${ag.evento.categoria.colorIdentificador}"
+                        th:text="${ag.evento.categoria.nombre}"></span>
+                  <span th:if="${!ag.fechaInicio.isAfter(hoy)}" class="badge ok hoy">En curso / hoy</span>
+                  <span th:if="${ag.evento.estado != 'PROGRAMADO' and ag.evento.estado != 'MANTENIDO'}"
+                        class="badge warn" th:text="${ag.evento.estado}"></span>
+                </div>
+                <h3 th:text="${ag.evento.titulo}">Título</h3>
+                <p th:if="${ag.evento.descripcion != null}" th:text="${ag.evento.descripcion}"></p>
+                <ul class="datos">
+                  <li><i class="fas fa-calendar-alt"></i>
+                    <span th:if="${ag.fechaInicio.equals(ag.fechaFin)}" th:text="${#temporals.format(ag.fechaInicio, 'dd/MM/yyyy')}"></span>
+                    <span th:unless="${ag.fechaInicio.equals(ag.fechaFin)}"
+                          th:text="${#temporals.format(ag.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(ag.fechaFin, 'dd/MM/yyyy')}"></span>
+                  </li>
+                  <li><i class="fas fa-clock"></i><span th:text="${#temporals.format(ag.horaInicio, 'HH:mm') + ' a ' + #temporals.format(ag.horaFin, 'HH:mm')}"></span></li>
+                  <li><i class="fas fa-map-marker-alt"></i><span th:text="${ag.espacio?.nombre}"></span></li>
+                  <li th:if="${ag.evento.organizador != null}"><i class="fas fa-user"></i><span th:text="${ag.evento.organizador}"></span></li>
+                  <li><i class="fas fa-users"></i><span th:text="${'Cupo: ' + ag.evento.cupoMaximo}"></span></li>
+                </ul>
+                <!-- Acciones del participante (cada rol ve solo lo que le toca) -->
+                <div class="pie-tarjeta" th:with="mia=${mias[ag.evento.id]}"
+                     sec:authorize="hasAnyAuthority('ESTUDIANTE','DOCENTE','INVITADO')">
+                  <span th:if="${mia != null}" class="badge" th:classappend="${mia.estado.name() == 'INSCRITO'} ? 'ok' : 'warn'"
+                        th:text="${mia.estado.name() == 'INSCRITO'} ? 'Ya estás inscrito(a)' : 'En lista de espera'"></span>
+                  <form th:if="${mia == null}" sec:authorize="hasAuthority('ESTUDIANTE')"
+                        th:action="@{/mi/inscribir/{id}(id=${ag.evento.id})}" method="post" class="sin-margen">
+                    <button type="submit" class="button small with-text"><i class="fas fa-user-plus"></i>Inscribirme</button>
+                  </form>
+                  <th:block sec:authorize="hasAnyAuthority('DOCENTE','INVITADO')">
+                    <span th:if="${mia == null and pedidas.contains(ag.evento.id)}" class="badge warn">Solicitud pendiente</span>
+                    <form th:if="${mia == null and !pedidas.contains(ag.evento.id)}"
+                          th:action="@{/mi/solicitar-inscripcion/{id}(id=${ag.evento.id})}" method="post" class="sin-margen">
+                      <button type="submit" class="button small with-text"><i class="fas fa-paper-plane"></i>Solicitar entrar</button>
+                    </form>
+                  </th:block>
+                </div>
+              </article>
+            </div>
+            <div th:if="${#lists.isEmpty(agendas)}" class="alert info">Por ahora no hay eventos programados.</div>
+
+            <div sec:authorize="!isAuthenticated()" class="barra-acciones centro">
+              <a th:href="@{/login}" class="button"><i class="fas fa-sign-in-alt"></i>Iniciar sesión para inscribirte</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

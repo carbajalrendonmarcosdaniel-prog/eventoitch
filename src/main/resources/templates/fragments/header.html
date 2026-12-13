@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="header(activo)" id="header-wrapper">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <header id="header">
+                    <h1><a th:href="@{/}" id="logo">EventoITCH</a></h1>
+                    <nav id="nav">
+                        <a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'current-page-item'">Inicio</a>
+
+                        <!-- Administrador y Organizador -->
+                        <th:block sec:authorize="hasAnyAuthority('ADMINISTRADOR','ORGANIZADOR')">
+                            <a th:href="@{/evento/listarevento}" th:classappend="${activo == 'eventos'} ? 'current-page-item'">Eventos</a>
+                            <a sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/categoria/listacategoria}" th:classappend="${activo == 'categorias'} ? 'current-page-item'">Categorías</a>
+                            <a sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/espacio/listaespacio}" th:classappend="${activo == 'espacios'} ? 'current-page-item'">Espacios</a>
+                            <a th:href="@{/agenda/listaagenda}" th:classappend="${activo == 'agenda'} ? 'current-page-item'">Agenda</a>
+                            <a th:href="@{/inscripcion/listainscripcion}" th:classappend="${activo == 'inscripciones'} ? 'current-page-item'">Inscripciones</a>
+                            <a th:href="@{/asistencia/listaasistencia}" th:classappend="${activo == 'asistencia'} ? 'current-page-item'">Asistencia</a>
+                            <a th:href="@{/clima/listaclima}" th:classappend="${activo == 'clima'} ? 'current-page-item'">Clima</a>
+                            <a th:href="@{/constancia/listaconstancia}" th:classappend="${activo == 'constancias'} ? 'current-page-item'">Constancias</a>
+                            <a th:href="@{/reporte/listareporte}" th:classappend="${activo == 'reportes'} ? 'current-page-item'">Reportes</a>
+                            <a th:href="@{/notificacion/listanotificacion}" th:classappend="${activo == 'notificaciones'} ? 'current-page-item'">Notificaciones</a>
+                            <a sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/solicitud/lista}" th:classappend="${activo == 'solicitudes'} ? 'current-page-item'">Solicitudes</a>
+                            <a sec:authorize="hasAuthority('ADMINISTRADOR')" th:href="@{/usuario/listausuario}" th:classappend="${activo == 'usuarios'} ? 'current-page-item'">Usuarios</a>
+                        </th:block>
+
+                        <!-- Estudiante, Docente e Invitado -->
+                        <th:block sec:authorize="hasAnyAuthority('ESTUDIANTE','DOCENTE','INVITADO')">
+                            <a th:href="@{/mi/inscripciones}" th:classappend="${activo == 'mi-inscripciones'} ? 'current-page-item'">Mis eventos y QR</a>
+                            <a th:href="@{/mi/constancias}" th:classappend="${activo == 'mi-constancias'} ? 'current-page-item'">Constancias</a>
+                            <a th:href="@{/mi/solicitudes}" th:classappend="${activo == 'mi-solicitudes'} ? 'current-page-item'">Mis solicitudes</a>
+                            <a sec:authorize="hasAuthority('ESTUDIANTE')" th:href="@{/mi/asistencia}" th:classappend="${activo == 'mi-asistencia'} ? 'current-page-item'">Mi asistencia</a>
+                            <a th:href="@{/mi/notificaciones}" th:classappend="${activo == 'mi-notificaciones'} ? 'current-page-item'">Notificaciones</a>
+                            <a sec:authorize="hasAuthority('DOCENTE')" th:href="@{/consulta/asistencia}" th:classappend="${activo == 'consulta-asistencia'} ? 'current-page-item'">Asistencia de alumnos</a>
+                        </th:block>
+
+                        <!-- Sin sesión -->
+                        <a sec:authorize="!isAuthenticated()" th:href="@{/login}" th:classappend="${activo == 'login'} ? 'current-page-item'"><i class="fas fa-sign-in-alt"></i> Ingresar</a>
+                    </nav>
+                </header>
+                <!-- Con sesión: muestra Usuario + Perfil y botón Salir -->
+                <div class="barra-sesion" sec:authorize="isAuthenticated()">
+                    <span><i class="fas fa-user-circle"></i>
+                        <a th:href="@{/perfil}"><strong sec:authentication="name">Usuario</strong></a>
+                        <span class="badge info" sec:authentication="principal.authorities">Perfil</span></span>
+                    <form th:action="@{/logout}" method="post" class="sin-margen">
+                        <button type="submit" class="button small alt with-text"><i class="fas fa-sign-out-alt"></i>Salir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

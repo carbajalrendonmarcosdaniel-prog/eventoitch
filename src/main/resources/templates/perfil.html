@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mi perfil')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('perfil')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section th:with="u=${usuario}">
+            <h2>Mi perfil</h2>
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <div class="panel perfil">
+              <img th:if="${u.fotografia != null}" class="foto-perfil" th:src="@{/imagenes/{img}(img=${u.fotografia})}" alt="Foto" />
+              <span th:if="${u.fotografia == null}" class="foto-perfil sin-foto"><i class="fas fa-user"></i></span>
+              <ul class="datos">
+                <li><strong th:text="${u.nombreCompleto}"></strong> <span class="badge info" th:text="${u.tipoUsuario.nombre}"></span></li>
+                <li><i class="fas fa-id-card"></i><span th:text="${u.numeroControl}"></span></li>
+                <li><i class="fas fa-envelope"></i><span th:text="${u.email}"></span></li>
+                <li th:if="${u.telefono != null}"><i class="fas fa-phone"></i><span th:text="${u.telefono}"></span></li>
+                <li><i class="fas fa-user"></i><span th:text="${'Usuario: ' + credenciales.username}"></span></li>
+                <li th:if="${credenciales.ultimoAcceso != null}"><i class="fas fa-clock"></i>
+                  <span th:text="${'Último acceso: ' + #temporals.format(credenciales.ultimoAcceso, 'dd/MM/yyyy HH:mm')}"></span></li>
+              </ul>
+            </div>
+
+            <h3>Cambiar contraseña</h3>
+            <form th:action="@{/perfil/password}" method="post" class="panel">
+              <div class="row gtr-50">
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="actual">Contraseña actual</label>
+                    <input type="password" name="actual" id="actual" required autocomplete="current-password" />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="nueva">Nueva contraseña</label>
+                    <input type="password" name="nueva" id="nueva" minlength="6" required autocomplete="new-password" />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="confirmacion">Confirmar nueva</label>
+                    <input type="password" name="confirmacion" id="confirmacion" minlength="6" required autocomplete="new-password" />
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="button"><i class="fas fa-key"></i>Actualizar contraseña</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Formulario de Usuario')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('usuarios')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Usuarios</h2>
+            <p th:text="${usuario.id == null} ? 'Registro de usuario' : 'Edición de usuario'"></p>
+            <form th:action="@{/usuario/guardar}" method="post" th:object="${usuario}" enctype="multipart/form-data">
+              <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+              <input type="hidden" th:field="*{id}" />
+              <input type="hidden" th:field="*{fotografia}" />
+
+              <h3>Perfil</h3>
+              <div class="row gtr-50">
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="nombre">Nombre(s)</label>
+                    <input type="text" th:field="*{nombre}" id="nombre" required />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" th:field="*{apellidos}" id="apellidos" required />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="tipoUsuario">Tipo de usuario</label>
+                    <select th:field="*{tipoUsuario.id}" id="tipoUsuario" required>
+                      <option value="">Seleccione...</option>
+                      <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="numeroControl">Número de control o RFC</label>
+                    <input type="text" th:field="*{numeroControl}" id="numeroControl" maxlength="30" required />
+                    <small class="ayuda">Estudiantes: número de control. Docentes, invitados y personal: RFC.</small>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="telefono">Teléfono</label>
+                    <input type="tel" th:field="*{telefono}" id="telefono" maxlength="20" />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" th:field="*{email}" id="email" required />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="archivoImagen">Fotografía</label>
+                    <input type="file" name="archivoImagen" id="archivoImagen" accept="image/*" />
+                    <small class="ayuda" th:if="${usuario.fotografia != null}">Ya tiene foto; sube otra solo si quieres cambiarla.</small>
+                  </div>
+                </div>
+              </div>
+
+              <h3>Cuenta de acceso</h3>
+              <div class="row gtr-50">
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="username">Nombre de usuario</label>
+                    <input type="text" name="username" id="username" th:value="${username}" maxlength="50" autocomplete="off" />
+                    <small class="ayuda">Si lo dejas vacío se usa el número de control o RFC.</small>
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" name="password" id="password" minlength="6" autocomplete="new-password"
+                           th:required="${usuario.id == null}" />
+                    <small class="ayuda" th:text="${usuario.id == null} ? 'Mínimo 6 caracteres. Se guarda cifrada (BCrypt).' : 'Déjala vacía para conservar la actual.'"></small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="barra-acciones">
+                <a th:href="@{/usuario/listausuario}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Guardar</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

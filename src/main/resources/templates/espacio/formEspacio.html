@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Formulario de Espacio')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('espacios')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Espacios</h2>
+            <p>Registro / Edición de Recinto</p>
+            <form th:action="@{/espacio/guardar}" method="post" th:object="${espacio}" enctype="multipart/form-data">
+              <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+              <input type="hidden" th:field="*{id}" />
+              <input type="hidden" th:field="*{fotoLugar}" />
+              <div class="row gtr-50">
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="nombre">Nombre del Espacio</label>
+                    <input type="text" th:field="*{nombre}" id="nombre" placeholder="Ej. Auditorio, Cancha..." required />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="tipo">Tipo de Espacio</label>
+                    <select th:field="*{tipo}" id="tipo">
+                      <option value="AULA">AULA</option>
+                      <option value="AUDITORIO">AUDITORIO</option>
+                      <option value="CANCHA">CANCHA</option>
+                      <option value="LABORATORIO">LABORATORIO</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="capacidad">Capacidad (Personas)</label>
+                    <input type="number" th:field="*{capacidad}" id="capacidad" />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="estado">Estado</label>
+                    <select th:field="*{estado}" id="estado">
+                      <option value="DISPONIBLE">DISPONIBLE</option>
+                      <option value="MANTENIMIENTO">MANTENIMIENTO</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="esAlAireLibre">¿Es al aire libre?</label>
+                    <select th:field="*{esAlAireLibre}" id="esAlAireLibre">
+                      <option value="false">No</option>
+                      <option value="true">Sí</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="ubicacionFisica">Ubicación Física</label>
+                    <input type="text" th:field="*{ubicacionFisica}" id="ubicacionFisica" placeholder="Ej. Edificio H, Planta Baja" />
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="archivoImagen">Fotografía del Lugar</label>
+                    <input type="file" name="archivoImagen" id="archivoImagen" />
+                  </div>
+                </div>
+              </div>
+              <div class="barra-acciones">
+                <a th:href="@{/espacio/listaespacio}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Guardar</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

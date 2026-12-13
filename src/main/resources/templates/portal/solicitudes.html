@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Mis solicitudes')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('mi-solicitudes')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Mis solicitudes</h2>
+            <p>¿Quieres organizar un evento? Envía tu propuesta y el administrador la revisa. Si la aprueba, el evento se crea
+              contigo como organizador y después se le asigna fecha y hora en la Agenda.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <h3>Proponer un evento</h3>
+            <form class="panel" th:action="@{/mi/solicitudes/evento}" method="post" th:object="${propuesta}">
+              <div class="row gtr-50">
+                <div class="col-8 col-12-small">
+                  <div class="form-field">
+                    <label for="titulo">Nombre del evento</label>
+                    <input type="text" th:field="*{titulo}" id="titulo" maxlength="255" required placeholder="Ej. Torneo de ajedrez" />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="cupoMaximo">Cupo (personas)</label>
+                    <input type="number" th:field="*{cupoMaximo}" id="cupoMaximo" min="1" required />
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="descripcion">Descripción</label>
+                    <textarea th:field="*{descripcion}" id="descripcion" rows="3" placeholder="¿De qué trata el evento?"></textarea>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="categoria">Categoría</label>
+                    <select th:field="*{categoria.id}" id="categoria" required>
+                      <option value="">Seleccione...</option>
+                      <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="espacio">Espacio que propones</label>
+                    <select th:field="*{espacio.id}" id="espacio" required>
+                      <option value="">Seleccione...</option>
+                      <option th:each="e : ${espacios}" th:value="${e.id}" th:text="${e.nombre + ' (capacidad ' + e.capacidad + ')'}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="fechaPropuesta">Fecha que propones (opcional)</label>
+                    <input type="date" th:field="*{fechaPropuesta}" id="fechaPropuesta"
+                           th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" />
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="comentario">Comentario para el administrador (opcional)</label>
+                    <input type="text" th:field="*{comentario}" id="comentario" placeholder="Ej. Horario sugerido, materiales que se necesitan..." />
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="button"><i class="fas fa-paper-plane"></i>Enviar propuesta</button>
+            </form>
+
+            <h3>Estado de mis solicitudes</h3>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr><th>Fecha</th><th>Tipo</th><th>Evento</th><th>Estado</th><th>Respuesta</th><th>Operaciones</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="s : ${solicitudes}">
+                    <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${s.tipo.etiqueta}"></td>
+                    <td><strong th:text="${s.tipo.name() == 'ORGANIZAR_EVENTO'} ? ${s.titulo} : ${s.evento?.titulo}"></strong></td>
+                    <td><span class="badge" th:classappend="${s.estado.name() == 'APROBADA'} ? 'ok' : (${s.estado.name() == 'RECHAZADA'} ? 'danger' : 'warn')"
+                              th:text="${s.estado}"></span></td>
+                    <td th:text="${s.respuesta != null} ? ${s.respuesta} : '-'"></td>
+                    <td>
+                      <form th:if="${s.estado.name() == 'PENDIENTE'}" th:action="@{/mi/solicitudes/cancelar/{id}(id=${s.id})}" method="post"
+                            class="sin-margen" onsubmit="return confirm('¿Retirar esta solicitud?');">
+                        <button type="submit" class="button small alt" title="Retirar"><i class="fas fa-times"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(solicitudes)}">
+                    <td colspan="6" class="vacio">Aún no has enviado solicitudes.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

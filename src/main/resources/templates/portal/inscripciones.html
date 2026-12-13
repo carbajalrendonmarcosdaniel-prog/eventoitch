@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Mis eventos')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('mi-inscripciones')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Mis eventos</h2>
+            <p>Eventos a los que estás inscrito(a). Abre tu código QR y preséntalo en la entrada.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr><th>Evento</th><th>Participas como</th><th>Fecha de inscripción</th><th>Estado</th><th>Operaciones</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="i : ${inscripciones}">
+                    <td><strong th:text="${i.evento.titulo}"></strong>
+                      <br /><span class="ayuda" th:text="${i.evento.estado}"></span></td>
+                    <td><span class="badge info" th:text="${i.tipoParticipante}"></span></td>
+                    <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><span class="badge" th:classappend="${i.estado.name() == 'INSCRITO'} ? 'ok' : (${i.estado.name() == 'CANCELADO'} ? 'danger' : 'warn')"
+                              th:text="${i.estado}"></span></td>
+                    <td>
+                      <div class="acciones">
+                        <a th:if="${i.estado.name() == 'INSCRITO'}" th:href="@{/mi/qr/{id}(id=${i.id})}" class="button small with-text"><i class="fas fa-qrcode"></i>Mi QR</a>
+                        <form th:if="${i.estado.name() != 'CANCELADO' and i.evento.estado != 'FINALIZADO'}" sec:authorize="hasAuthority('ESTUDIANTE')"
+                              th:action="@{/mi/cancelar/{id}(id=${i.id})}" method="post" class="sin-margen"
+                              onsubmit="return confirm('¿Cancelar tu inscripción a este evento?');">
+                          <button type="submit" class="button small alt" title="Cancelar inscripción"><i class="fas fa-times"></i></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(inscripciones)}">
+                    <td colspan="5" class="vacio">Aún no estás inscrito(a) en ningún evento.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

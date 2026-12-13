@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Constancias')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('constancias')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Constancias</h2>
+            <p>Se emiten al terminar el evento, solo a los inscritos con al menos un día de asistencia registrada.
+              Cada una lleva un folio único con el que se puede consultar su PDF.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <form class="panel" th:action="@{/constancia/generar}" method="post">
+              <div class="row gtr-50">
+                <div class="col-8 col-12-small">
+                  <div class="form-field">
+                    <label for="eventoId">Evento terminado</label>
+                    <select name="eventoId" id="eventoId" required>
+                      <option value="">Seleccione un evento...</option>
+                      <option th:each="ev : ${eventosTerminados}" th:value="${ev.id}"
+                              th:selected="${eventoFiltro != null and eventoFiltro.id == ev.id}"
+                              th:text="${ev.titulo}"></option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="acciones">
+                <button type="submit" class="button small with-text"><i class="fas fa-certificate"></i>Generar constancias</button>
+                <a th:if="${eventoFiltro != null}" th:href="@{/constancia/listaconstancia}" class="button small alt with-text"><i class="fas fa-list"></i>Ver todas</a>
+              </div>
+            </form>
+
+            <p th:if="${eventoFiltro != null}">Mostrando las constancias de <strong th:text="${eventoFiltro.titulo}"></strong>.</p>
+
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Participante</th>
+                    <th>Evento</th>
+                    <th>Plantilla</th>
+                    <th>Asistencia</th>
+                    <th>Emisión</th>
+                    <th>Operaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="c : ${constancias}">
+                    <td><code th:text="${c.folioUnico}"></code></td>
+                    <td><strong th:text="${c.estudiante}"></strong><br /><span class="badge info" th:text="${c.inscripcion.tipoParticipante}"></span></td>
+                    <td th:text="${c.evento.titulo}"></td>
+                    <td th:text="${c.plantillaUsada == 'CONSTANCIA_ASISTENCIA'} ? 'Asistencia' : 'Participación'"></td>
+                    <td th:text="${c.diasAsistidos + ' de ' + c.diasEvento + ' día(s)'}"></td>
+                    <td th:text="${#temporals.format(c.fechaEmision, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                      <div class="acciones">
+                        <a th:href="@{${c.urlDocumentoPDF}}" target="_blank" class="button small with-text"><i class="fas fa-file-pdf"></i>PDF</a>
+                        <a th:href="@{/constancia/eliminar/{id}(id=${c.id})}" class="button small alt" onclick="return confirm('¿Dar de baja esta constancia?');" title="Eliminar"><i class="fas fa-trash"></i></a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(constancias)}">
+                    <td colspan="7" class="vacio">No hay constancias emitidas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

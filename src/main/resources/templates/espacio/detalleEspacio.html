@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Detalle del Espacio')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('espacios')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+           <h2>Detalle del Espacio</h2>
+            <p th:text="${espacio.nombre}">Nombre del Espacio</p>
+            <img class="foto-detalle" th:src="@{/imagenes/{img}(img=${espacio.fotoLugar})}" alt="Foto del recinto" />
+            <dl class="detalle">
+              <div class="fila"><dt>ID</dt><dd><span th:text="${espacio.id}"></span></dd></div>
+              <div class="fila"><dt>Nombre</dt><dd><span th:text="${espacio.nombre}"></span></dd></div>
+              <div class="fila"><dt>Tipo</dt><dd><span th:text="${espacio.tipo}"></span></dd></div>
+              <div class="fila"><dt>Capacidad</dt><dd><span th:text="${espacio.capacidad}"></span> personas</dd></div>
+              <div class="fila"><dt>Ubicación Física</dt><dd><span th:text="${espacio.ubicacionFisica}"></span></dd></div>
+              <div class="fila"><dt>¿Al aire libre?</dt><dd><span th:text="${espacio.esAlAireLibre ? 'Sí' : 'No'}"></span></dd></div>
+              <div class="fila"><dt>Estado</dt><dd><span class="badge" th:classappend="${espacio.estado == 'DISPONIBLE'} ? 'ok' : 'warn'" th:text="${espacio.estado}"></span></dd></div>
+            </dl>
+            <div class="barra-acciones">
+              <a th:href="@{/espacio/listaespacio}" class="button alt"><i class="fas fa-arrow-left"></i>Regresar al Listado</a>
+              <a th:href="@{/espacio/editaespacio/{id}(id=${espacio.id})}" class="button"><i class="fas fa-edit"></i>Editar Espacio</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

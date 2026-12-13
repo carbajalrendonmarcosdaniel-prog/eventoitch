@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Código QR de Acceso')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header(${menuActivo != null} ? ${menuActivo} : 'inscripciones')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Código QR de Acceso</h2>
+            <p th:text="${inscripcion.evento?.titulo}"></p>
+
+            <div class="qr-card">
+              <img class="qr" th:src="|data:image/png;base64,${qr.qrImagenBase64}|" alt="Código QR" />
+              <h3 th:text="${inscripcion.estudiante}"></h3>
+              <p><span class="badge ok">INSCRITO</span></p>
+
+              <small>Código de validación (cópialo para probarlo en Asistencia):</small>
+              <code class="hash" th:text="${qr.codigoHash}"></code>
+
+              <dl class="detalle">
+                <div class="fila"><dt>Generado</dt><dd th:text="${#temporals.format(qr.fechaGeneracion, 'dd/MM/yyyy HH:mm')}"></dd></div>
+                <div class="fila"><dt>Expira</dt><dd th:text="${qr.fechaExpiracion != null ? #temporals.format(qr.fechaExpiracion, 'dd/MM/yyyy HH:mm') : 'Sin expiración'}"></dd></div>
+              </dl>
+            </div>
+
+            <div class="barra-acciones" sec:authorize="hasAnyAuthority('ADMINISTRADOR','ORGANIZADOR')">
+              <a th:href="@{/inscripcion/listainscripcion}" class="button alt"><i class="fas fa-arrow-left"></i>Volver a Inscripciones</a>
+              <a th:href="@{/asistencia/listaasistencia}" class="button"><i class="fas fa-check"></i>Ir a Registrar Asistencia</a>
+            </div>
+            <div class="barra-acciones" sec:authorize="!hasAnyAuthority('ADMINISTRADOR','ORGANIZADOR')">
+              <a th:href="@{/mi/inscripciones}" class="button alt"><i class="fas fa-arrow-left"></i>Volver a mis eventos</a>
+              <span class="ayuda">Presenta este código en la entrada del evento.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

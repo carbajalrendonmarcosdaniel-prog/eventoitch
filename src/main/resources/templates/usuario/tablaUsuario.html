@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Usuarios')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('usuarios')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Usuarios</h2>
+            <p>Perfiles y cuentas de acceso. El tipo de usuario define su rol en el sistema.</p>
+            <form class="buscador" th:action="@{/usuario/listausuario}" method="get">
+              <div class="row gtr-50">
+                <div class="col-8 col-12-small">
+                  <div class="form-field">
+                    <label for="texto">Nombre, número de control/RFC o correo</label>
+                    <input type="text" name="texto" id="texto" th:value="${filtroTexto}" />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="tipoId">Tipo de usuario</label>
+                    <select name="tipoId" id="tipoId">
+                      <option value="">Todos</option>
+                      <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"
+                              th:selected="${filtroTipo != null and filtroTipo == t.id}"></option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="acciones">
+                <button type="submit" class="button small with-text"><i class="fas fa-search"></i>Buscar</button>
+                <a th:href="@{/usuario/listausuario}" class="button small alt with-text"><i class="fas fa-eraser"></i>Limpiar</a>
+              </div>
+            </form>
+            <div class="barra-acciones fin">
+              <a th:href="@{/usuario/tipos}" class="button alt"><i class="fas fa-id-badge"></i>Tipos de usuario</a>
+              <a th:href="@{/usuario/nuevo}" class="button"><i class="fas fa-plus"></i>Nuevo Usuario</a>
+            </div>
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Foto</th>
+                    <th>Nombre</th>
+                    <th>No. control / RFC</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Tipo</th>
+                    <th>Operaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="u : ${usuarios}">
+                    <td>
+                      <img th:if="${u.fotografia != null}" class="foto-usuario" th:src="@{/imagenes/{img}(img=${u.fotografia})}" alt="Foto" />
+                      <span th:if="${u.fotografia == null}" class="foto-usuario sin-foto"><i class="fas fa-user"></i></span>
+                    </td>
+                    <td><strong th:text="${u.nombreCompleto}"></strong></td>
+                    <td><code th:text="${u.numeroControl}"></code></td>
+                    <td th:text="${u.email}"></td>
+                    <td th:text="${u.telefono}"></td>
+                    <td><span class="badge info" th:text="${u.tipoUsuario.nombre}"></span></td>
+                    <td>
+                      <div class="acciones">
+                        <a th:href="@{/usuario/editar/{id}(id=${u.id})}" class="button small" title="Editar"><i class="fas fa-edit"></i></a>
+                        <a th:href="@{/usuario/eliminar/{id}(id=${u.id})}" class="button small alt" onclick="return confirm('¿Dar de baja a este usuario? Ya no podrá iniciar sesión.');" title="Eliminar"><i class="fas fa-trash"></i></a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(usuarios)}">
+                    <td colspan="7" class="vacio">No hay usuarios con esos filtros.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

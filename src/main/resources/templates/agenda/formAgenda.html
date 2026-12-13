@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Formulario de Agenda')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('agenda')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Agenda</h2>
+            <p>Programación de Horarios y Espacios</p>
+            
+            <!-- Mensaje de validación de reglas de negocio -->
+            <div th:if="${error != null}" class="alert danger" role="alert" th:text="${error}"></div>
+            <div class="alert info">Horario para eventos: de lunes a viernes de 07:00 a 20:00, con duración mínima de 30 minutos.
+              No se agenda en fechas u horas pasadas. El evento debe iniciar y terminar en día hábil; si abarca
+              un fin de semana (p. ej. de viernes a lunes) se permite, pero el sábado y el domingo no cuentan
+              (salvo los <a th:href="@{/agenda/dias-habilitados}">días habilitados</a> por el administrador).</div>
+
+            <form th:action="@{/agenda/guardar}" method="post" th:object="${agenda}">
+              <input type="hidden" th:field="*{id}" />
+              
+              <!-- Campo oculto que inyecta la disponibilidad heredada automáticamente -->
+              <input type="hidden" th:field="*{estadoDisponibilidad}" />
+
+              <div class="row gtr-50">
+                <!-- Selección de Evento (Solo activos si es nuevo, fijo si es edición) -->
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="evento">Evento (Solo eventos activos)</label>
+                    
+                    <!-- Al elegir el evento se precarga su espacio en el select de abajo -->
+                    <select th:if="${agenda.id == null}" th:field="*{evento.id}" id="evento" required
+                            onchange="const espId = this.options[this.selectedIndex].getAttribute('data-espacio-id'); if (espId) { document.getElementById('espacio').value = espId; }">
+                        <option value="">Seleccione un evento...</option>
+                        <option th:each="ev : ${eventos}"
+                                th:value="${ev.id}"
+                                th:data-espacio-id="${ev.espacio?.id}"
+                                th:text="${ev.titulo + ' — Cupo: ' + ev.cupoMaximo + ' — [Espacio: ' + (ev.espacio != null ? ev.espacio.nombre : 'N/A') + ']'}"></option>
+                    </select>
+
+                    <div th:if="${agenda.id != null}">
+                        <input type="hidden" th:field="*{evento.id}" />
+                        <input type="text" th:value="${agenda.evento != null ? agenda.evento.titulo : ''}" disabled />
+                        <small class="ayuda">El evento asociado no se puede modificar en modo edición.</small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Espacio: se trae el del evento, pero se puede cambiar si ese lugar ya está ocupado -->
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="espacio">Espacio / Recinto</label>
+                    <select th:field="*{espacio.id}" id="espacio" required>
+                        <option value="">Se toma el espacio del evento seleccionado...</option>
+                        <option th:each="esp : ${espacios}"
+                                th:value="${esp.id}"
+                                th:text="${esp.nombre + ' (Capacidad: ' + esp.capacidad + ')' + (esp.estado != 'DISPONIBLE' ? ' — ' + esp.estado : '')}"></option>
+                    </select>
+                    <small class="ayuda">Se precarga con el espacio del evento. Cámbialo si ese lugar ya está ocupado en el horario que necesitas.</small>
+                  </div>
+                </div>
+
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="fechaInicioTexto">Fecha de Inicio</label>
+                    <!-- La fecha real (yyyy-MM-dd) va oculta; el calendario bloquea sábados/domingos no habilitados -->
+                    <input type="hidden" th:field="*{fechaInicio}" id="fechaInicio" />
+                    <input type="text" id="fechaInicioTexto" class="campo-fecha" placeholder="dd/mm/aaaa" readonly />
+                  </div>
+                </div>
+
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="fechaFinTexto">Fecha de Fin (para eventos de un solo día, la misma fecha)</label>
+                    <input type="hidden" th:field="*{fechaFin}" id="fechaFin" />
+                    <input type="text" id="fechaFinTexto" class="campo-fecha" placeholder="dd/mm/aaaa" readonly />
+                    <small class="ayuda">Los sábados y domingos aparecen en gris, salvo los días habilitados por el administrador.</small>
+                  </div>
+                </div>
+                
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="horaInicio">Hora de Inicio</label>
+                    <input type="time" th:field="*{horaInicio}" id="horaInicio" min="07:00" max="19:30" required />
+                  </div>
+                </div>
+                
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="horaFin">Hora de Fin</label>
+                    <input type="time" th:field="*{horaFin}" id="horaFin" min="07:30" max="20:00" required />
+                  </div>
+                </div>
+              </div>
+              
+              <div class="barra-acciones">
+                <a th:href="@{/agenda/listaagenda}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Guardar Agenda</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+<script th:src="@{/assets/js/calendario.js}"></script>
+<script th:inline="javascript">
+  // Días habilitados (sábados/domingos) y fecha mínima: hoy para una agenda nueva
+  var habilitados = /*[[${diasHabilitados}]]*/ [];
+  var minimoNuevo = /*[[${agenda.id == null ? #temporals.format(#temporals.createToday(), 'yyyy-MM-dd') : null}]]*/ null;
+
+  var calFin = crearCalendario({
+    oculto: 'fechaFin', visible: 'fechaFinTexto', habilitados: habilitados,
+    // La fecha de fin no puede ser antes de la de inicio
+    minimo: function () { return document.getElementById('fechaInicio').value || minimoNuevo; }
+  });
+  crearCalendario({
+    oculto: 'fechaInicio', visible: 'fechaInicioTexto', habilitados: habilitados, minimo: minimoNuevo,
+    alCambiar: function (valor) {
+      // Si no hay fecha de fin, se propone la misma (evento de un día)
+      if (!document.getElementById('fechaFin').value) {
+        document.getElementById('fechaFin').value = valor;
+        document.getElementById('fechaFinTexto').value = document.getElementById('fechaInicioTexto').value;
+      }
+      calFin.revisar();
+    }
+  });
+
+  // Las fechas son obligatorias
+  document.querySelector('form[action$="/agenda/guardar"]').addEventListener('submit', function (e) {
+    if (!document.getElementById('fechaInicio').value || !document.getElementById('fechaFin').value) {
+      e.preventDefault();
+      alert('Selecciona la fecha de inicio y la fecha de fin en el calendario.');
+    }
+  });
+</script>
+</body>
+</html>

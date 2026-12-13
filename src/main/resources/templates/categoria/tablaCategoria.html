@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Listado de Categorías')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('categorias')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Categorías</h2>
+            <p>Listado de Categorías de Eventos</p>
+            <form class="buscador" th:action="@{/categoria/listacategoria}" method="get">
+              <div class="row gtr-50">
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label>Por ID</label>
+                    <input type="number" name="id" th:value="${filtroId}" min="1" />
+                  </div>
+                </div>
+                <div class="col-8 col-12-small">
+                  <div class="form-field">
+                    <label>Por nombre</label>
+                    <input type="text" name="nombre" th:value="${filtroNombre}" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="acciones">
+                <button type="submit" class="button small with-text"><i class="fas fa-search"></i>Buscar</button>
+                <a th:href="@{/categoria/listacategoria}" class="button small alt with-text"><i class="fas fa-eraser"></i>Limpiar</a>
+              </div>
+            </form>
+            <div class="barra-acciones fin">
+              <a th:href="@{/categoria/nuevacategoria}" class="button"><i class="fas fa-plus"></i>Nueva Categoría</a>
+            </div>
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Color</th>
+                    <th>Operaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="cat : ${categorias}">
+                    <td th:text="${cat.id}"></td>
+                    <td><strong th:text="${cat.nombre}"></strong></td>
+                    <td th:text="${cat.descripcion}"></td>
+                    <td>
+                      <span class="badge color" th:style="'background-color: ' + ${cat.colorIdentificador}"
+                            th:text="${cat.colorIdentificador}"></span>
+                    </td>
+                    <td>
+                      <div class="acciones">
+                        <a th:href="@{/categoria/editacategoria/{id}(id=${cat.id})}" class="button small with-text" title="Editar"><i class="fas fa-edit"></i> Editar</a>
+                        <a th:href="@{/categoria/eliminar/{id}(id=${cat.id})}" class="button small alt with-text" onclick="return confirm('¿Estás seguro de eliminar esta categoría?');" title="Eliminar"><i class="fas fa-trash"></i> Eliminar</a>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

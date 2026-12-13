@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Formulario de Categoría')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('categorias')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Categorías</h2>
+            <p>Registro / Edición de Categoría</p>
+            <form th:action="@{/categoria/guardar}" method="post" th:object="${categoria}">
+              <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+              <input type="hidden" th:field="*{id}" />
+              <div class="row gtr-50">
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="nombre">Nombre de la Categoría</label>
+                    <input type="text" th:field="*{nombre}" id="nombre" placeholder="Ej. Académico, Deportivo..." required />
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="descripcion">Descripción</label>
+                    <textarea th:field="*{descripcion}" id="descripcion" rows="3" placeholder="Breve descripción..."></textarea>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="colorIdentificador">Color Identificador</label>
+                    <div class="selector-color">
+                      <!-- Selector visual de paleta de colores -->
+                      <input type="color" id="pickerColor"
+                             th:value="*{colorIdentificador != null and !colorIdentificador.isEmpty() ? colorIdentificador : '#0882a1'}"
+                             onchange="document.getElementById('colorIdentificador').value = this.value;" />
+                      <!-- Input real que se guarda en la BD -->
+                      <input type="text" th:field="*{colorIdentificador}" id="colorIdentificador"
+                             placeholder="#0882a1" required pattern="#[0-9A-Fa-f]{6}"
+                             oninput="if(/^#[0-9A-Fa-f]{6}$/.test(this.value)) document.getElementById('pickerColor').value = this.value;" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="barra-acciones">
+                <a th:href="@{/categoria/listacategoria}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Guardar</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

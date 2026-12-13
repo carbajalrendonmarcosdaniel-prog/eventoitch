@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Clima del evento')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('clima')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Clima del evento</h2>
+            <p>
+              <strong th:text="${evento.titulo}"></strong> ·
+              <span th:text="${evento.espacio?.nombre}"></span>
+              <span class="badge" th:classappend="${aireLibre} ? 'warn' : 'info'" th:text="${aireLibre} ? 'Al aire libre' : 'Techado'"></span> ·
+              Estado: <span class="badge" th:classappend="${evento.estado == 'EN_RIESGO'} ? 'danger' : 'info'" th:text="${evento.estado}"></span>
+            </p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <div th:if="${ultima == null}" class="alert info">Todavía no se ha consultado el clima para este evento.</div>
+
+            <dl class="detalle" th:if="${ultima != null}">
+              <div class="fila"><dt>Día del evento</dt><dd th:text="${#temporals.format(ultima.fechaEvento, 'dd/MM/yyyy')}"></dd></div>
+              <div class="fila"><dt>Ciudad</dt><dd th:text="${ultima.ciudad + ' (' + ultima.latitud + ', ' + ultima.longitud + ')'}"></dd></div>
+              <div class="fila"><dt>Condición</dt><dd th:text="${ultima.condicionClimatica}"></dd></div>
+              <div class="fila"><dt>Temperatura promedio</dt><dd th:text="${ultima.temperatura + ' °C'}"></dd></div>
+              <div class="fila"><dt>Probabilidad de lluvia (máx.)</dt><dd th:text="${ultima.probabilidadLluvia + '%'}"></dd></div>
+              <div class="fila"><dt>Velocidad del viento (máx.)</dt><dd th:text="${ultima.velocidadViento + ' km/h'}"></dd></div>
+              <div class="fila"><dt>Consultado</dt><dd th:text="${#temporals.format(ultima.fechaConsulta, 'dd/MM/yyyy HH:mm')}"></dd></div>
+              <div class="fila"><dt>Resultado</dt>
+                <dd>
+                  <span th:if="${ultima.alertaRiesgo}" class="badge danger">Evento en riesgo por condiciones meteorológicas</span>
+                  <span th:if="${!ultima.alertaRiesgo and ultima.motivoRiesgo == null}" class="badge ok">Condiciones favorables</span>
+                  <span th:if="${!ultima.alertaRiesgo and ultima.motivoRiesgo != null}" class="badge info">Solo informativo (espacio techado)</span>
+                  <small class="ayuda" th:if="${ultima.motivoRiesgo != null}" th:text="${ultima.motivoRiesgo}"></small>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="barra-acciones">
+              <a th:href="@{/clima/listaclima}" class="button alt"><i class="fas fa-arrow-left"></i>Regresar</a>
+              <form th:action="@{/clima/consultar/{id}(id=${evento.id})}" method="post">
+                <button type="submit" class="button"><i class="fas fa-sync"></i>Consultar de nuevo</button>
+              </form>
+            </div>
+
+            <!-- Escenario 4: decisión del organizador -->
+            <div th:if="${evento.estado == 'EN_RIESGO'}" class="panel">
+              <h3>Decisión del organizador</h3>
+              <p>El sistema no cancela automáticamente. Elige qué hacer; si se cancela, reprograma o cambia de lugar, se notificará a los inscritos.</p>
+              <form th:action="@{/clima/decision/{id}(id=${evento.id})}" method="post" class="acciones">
+                <button type="submit" name="decision" value="MANTENER" class="button alt"><i class="fas fa-check"></i>Mantener</button>
+                <button type="submit" name="decision" value="CAMBIAR_UBICACION" class="button alt"><i class="fas fa-map-marker-alt"></i>Cambiar ubicación</button>
+                <button type="submit" name="decision" value="REPROGRAMAR" class="button alt"><i class="fas fa-calendar-alt"></i>Reprogramar</button>
+                <button type="submit" name="decision" value="CANCELAR" class="button"
+                        onclick="return confirm('¿Cancelar el evento? Se avisará a todos los inscritos.');"><i class="fas fa-ban"></i>Cancelar evento</button>
+              </form>
+            </div>
+
+            <div th:if="${(evento.estado == 'REPROGRAMADO' or evento.estado == 'CAMBIO_UBICACION') and agenda != null}" class="alert info">
+              Siguiente paso: <a th:href="@{/agenda/editaagenda/{id}(id=${agenda.id})}"
+                 th:text="${evento.estado == 'REPROGRAMADO'} ? 'editar la fecha y hora en la Agenda' : 'elegir otro espacio en la Agenda'"></a>.
+            </div>
+
+            <h3 th:unless="${#lists.isEmpty(historial)}">Historial de consultas</h3>
+            <div class="tabla-scroll" th:unless="${#lists.isEmpty(historial)}">
+              <table class="tabla">
+                <thead>
+                  <tr><th>Consultado</th><th>Día</th><th>Condición</th><th>Temp.</th><th>Lluvia</th><th>Viento</th><th>Riesgo</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="h : ${historial}">
+                    <td th:text="${#temporals.format(h.fechaConsulta, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${#temporals.format(h.fechaEvento, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${h.condicionClimatica}"></td>
+                    <td th:text="${h.temperatura + ' °C'}"></td>
+                    <td th:text="${h.probabilidadLluvia + '%'}"></td>
+                    <td th:text="${h.velocidadViento + ' km/h'}"></td>
+                    <td><span class="badge" th:classappend="${h.alertaRiesgo} ? 'danger' : 'ok'" th:text="${h.alertaRiesgo} ? 'Sí' : 'No'"></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Clima')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('clima')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Clima</h2>
+            <p>Pronóstico de todos los eventos vigentes (Chilpancingo, Gro.), se hagan afuera o adentro.
+              En los eventos <strong>al aire libre</strong> se considera riesgo si la probabilidad de lluvia llega a
+              <strong th:text="${umbralLluvia + '%'}"></strong>, el viento a <strong th:text="${umbralViento + ' km/h'}"></strong>
+              o hay tormenta eléctrica; en los <strong>techados</strong> el pronóstico es informativo.
+              El sistema no cancela: la decisión es del organizador.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Evento</th>
+                    <th>Espacio</th>
+                    <th>Estado</th>
+                    <th>Última consulta</th>
+                    <th>Pronóstico</th>
+                    <th>Riesgo</th>
+                    <th>Operaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="ev : ${eventos}" th:with="c=${ultimas.get(ev.id)}">
+                    <td><strong th:text="${ev.titulo}"></strong></td>
+                    <td><span th:text="${ev.espacio?.nombre}"></span><br />
+                      <span class="badge" th:classappend="${aireLibre.get(ev.id)} ? 'warn' : 'info'"
+                            th:text="${aireLibre.get(ev.id)} ? 'Al aire libre' : 'Techado'"></span></td>
+                    <td><span class="badge" th:classappend="${ev.estado == 'EN_RIESGO'} ? 'danger' : 'info'" th:text="${ev.estado}"></span></td>
+                    <td th:text="${c != null} ? ${#temporals.format(c.fechaConsulta, 'dd/MM/yyyy HH:mm')} : 'Sin consultar'"></td>
+                    <td>
+                      <span th:if="${c != null}" th:text="${c.condicionClimatica + ' · ' + c.temperatura + ' °C · ' + c.probabilidadLluvia + '% lluvia'}"></span>
+                      <span th:if="${c == null}">-</span>
+                    </td>
+                    <td>
+                      <span th:if="${c != null and c.alertaRiesgo}" class="badge danger">En riesgo</span>
+                      <span th:if="${c != null and !c.alertaRiesgo and c.motivoRiesgo == null}" class="badge ok">Favorable</span>
+                      <span th:if="${c != null and !c.alertaRiesgo and c.motivoRiesgo != null}" class="badge info">Informativo</span>
+                    </td>
+                    <td>
+                      <div class="acciones">
+                        <form th:action="@{/clima/consultar/{id}(id=${ev.id})}" method="post">
+                          <button type="submit" class="button small with-text"><i class="fas fa-cloud-sun-rain"></i>Consultar</button>
+                        </form>
+                        <a th:href="@{/clima/detalle/{id}(id=${ev.id})}" class="button small alt" title="Ver detalle"><i class="fas fa-eye"></i></a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(eventos)}">
+                    <td colspan="7" class="vacio">No hay eventos vigentes.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

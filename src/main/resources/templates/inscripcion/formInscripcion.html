@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Formulario de Inscripción')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('inscripciones')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Inscripciones</h2>
+            <p>Inscribir a un participante en un evento. Si el cupo está lleno, quedará en lista de espera.</p>
+            <div class="alert info">Si el participante ya está registrado, elígelo de la lista: sus datos se toman de su perfil.
+              Si no aparece, elige <strong>«Dar de alta a un participante nuevo»</strong>, captura sus datos una sola vez y queda
+              registrado como usuario (su usuario y contraseña inicial son su número de control o RFC).</div>
+
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <form th:action="@{/inscripcion/guardar}" method="post" th:object="${inscripcion}">
+              <div class="row gtr-50">
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="evento">Evento</label>
+                    <select th:field="*{evento.id}" id="evento" required>
+                      <option value="">Seleccione un evento...</option>
+                      <option th:each="ev : ${eventos}" th:value="${ev.id}"
+                              th:text="${ev.titulo + ' (Cupo máximo: ' + ev.cupoMaximo + ')'}"></option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-field">
+                    <label>Participante</label>
+                    <div class="filtro-dias">
+                      <label class="opcion"><input type="radio" name="modo" value="registrado" th:checked="${modo != 'nuevo'}" onchange="cambiarModo()" /> Ya registrado</label>
+                      <label class="opcion"><input type="radio" name="modo" value="nuevo" th:checked="${modo == 'nuevo'}" onchange="cambiarModo()" /> Dar de alta a un participante nuevo</label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Participante ya registrado -->
+                <div class="col-12 bloque-registrado">
+                  <div class="form-field">
+                    <label for="usuario">Participante registrado</label>
+                    <select th:field="*{usuario.id}" id="usuario">
+                      <option value="">Seleccione al participante...</option>
+                      <option th:each="u : ${participantes}" th:value="${u.id}"
+                              th:text="${u.nombreCompleto + ' — ' + u.numeroControl + ' — ' + u.tipoUsuario.nombre}"></option>
+                    </select>
+                    <small class="ayuda">Los estudiantes también pueden inscribirse solos desde su cuenta.</small>
+                  </div>
+                </div>
+
+                <!-- Participante nuevo: se da de alta como usuario y se inscribe -->
+                <div class="col-6 col-12-small bloque-nuevo">
+                  <div class="form-field">
+                    <label for="nuevoNombre">Nombre(s)</label>
+                    <input type="text" name="nuevoNombre" id="nuevoNombre" th:value="${nuevoNombre}" maxlength="80" />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small bloque-nuevo">
+                  <div class="form-field">
+                    <label for="nuevoApellidos">Apellidos</label>
+                    <input type="text" name="nuevoApellidos" id="nuevoApellidos" th:value="${nuevoApellidos}" maxlength="100" />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small bloque-nuevo">
+                  <div class="form-field">
+                    <label for="nuevoTipoId">Tipo de participante</label>
+                    <select name="nuevoTipoId" id="nuevoTipoId">
+                      <option th:each="t : ${tiposParticipante}" th:value="${t.id}" th:text="${t.nombre}"
+                              th:selected="${nuevoTipoId != null ? nuevoTipoId == t.id : t.nombre == 'ESTUDIANTE'}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small bloque-nuevo">
+                  <div class="form-field">
+                    <label for="nuevoNumeroControl">Número de control o RFC</label>
+                    <input type="text" name="nuevoNumeroControl" id="nuevoNumeroControl" th:value="${nuevoNumeroControl}" maxlength="30" />
+                  </div>
+                </div>
+                <div class="col-4 col-12-small bloque-nuevo">
+                  <div class="form-field">
+                    <label for="nuevoTelefono">Teléfono (opcional)</label>
+                    <input type="tel" name="nuevoTelefono" id="nuevoTelefono" th:value="${nuevoTelefono}" maxlength="20" />
+                  </div>
+                </div>
+                <div class="col-12 bloque-nuevo">
+                  <div class="form-field">
+                    <label for="nuevoEmail">Correo electrónico</label>
+                    <input type="email" name="nuevoEmail" id="nuevoEmail" th:value="${nuevoEmail}" placeholder="alumno@chilpancingo.tecnm.mx" />
+                    <small class="ayuda">Se crea su cuenta: usuario y contraseña inicial = su número de control o RFC (la puede cambiar en «Mi perfil»).</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="barra-acciones">
+                <a th:href="@{/inscripcion/listainscripcion}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Registrar Inscripción</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+<script>
+  // Muestra la lista de registrados o los campos para dar de alta a uno nuevo
+  function cambiarModo() {
+    var nuevo = document.querySelector('input[name="modo"]:checked').value === 'nuevo';
+    document.querySelectorAll('.bloque-registrado').forEach(function (e) { e.hidden = nuevo; });
+    document.querySelectorAll('.bloque-nuevo').forEach(function (e) { e.hidden = !nuevo; });
+    document.getElementById('usuario').required = !nuevo;
+    ['nuevoNombre', 'nuevoApellidos', 'nuevoNumeroControl', 'nuevoEmail'].forEach(function (id) {
+      document.getElementById(id).required = nuevo;
+    });
+  }
+  cambiarModo();
+</script>
+</body>
+</html>

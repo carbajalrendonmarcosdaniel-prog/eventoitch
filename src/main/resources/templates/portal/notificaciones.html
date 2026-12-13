@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mis notificaciones')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('mi-notificaciones')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Mis notificaciones</h2>
+            <p th:text="${noLeidas == 0} ? 'No tienes notificaciones sin leer.' : 'Tienes ' + ${noLeidas} + ' sin leer.'"></p>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr><th>Fecha</th><th>Aviso</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="n : ${notificaciones}" th:classappend="${!n.leido} ? 'presente'">
+                    <td th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><strong th:text="${n.titulo}"></strong><br /><span th:text="${n.mensaje}"></span></td>
+                    <td>
+                      <span th:if="${n.leido}" class="badge ok">Leída</span>
+                      <a th:unless="${n.leido}" th:href="@{/mi/notificaciones/leer/{id}(id=${n.id})}" class="button small alt with-text"><i class="fas fa-check"></i>Marcar leída</a>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(notificaciones)}">
+                    <td colspan="3" class="vacio">No tienes notificaciones.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

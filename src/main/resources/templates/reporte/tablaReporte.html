@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Reportes')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('reportes')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Reportes</h2>
+            <p>Consulta por rango de fechas o por un día específico, y/o por evento. Los resultados se ven en pantalla
+              con su gráfica, y se pueden descargar en PDF o CSV. Cada reporte generado se guarda en el historial.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <form class="panel" th:action="@{/reporte/generar}" method="post">
+              <div class="row gtr-50">
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="tipo">Tipo de reporte</label>
+                    <select name="tipo" id="tipo" required>
+                      <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.etiqueta}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label>Periodo</label>
+                    <div class="filtro-dias">
+                      <label class="opcion"><input type="radio" name="modo" value="rango" checked onchange="cambiarModo()" /> Rango de fechas</label>
+                      <label class="opcion"><input type="radio" name="modo" value="dia" onchange="cambiarModo()" /> Un día específico</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-3 col-6-small campo-rango">
+                  <div class="form-field">
+                    <label for="desde">Desde</label>
+                    <input type="date" name="desde" id="desde" />
+                  </div>
+                </div>
+                <div class="col-3 col-6-small campo-rango">
+                  <div class="form-field">
+                    <label for="hasta">Hasta</label>
+                    <input type="date" name="hasta" id="hasta" />
+                  </div>
+                </div>
+                <div class="col-6 col-12-small campo-dia" hidden>
+                  <div class="form-field">
+                    <label for="dia">Día</label>
+                    <input type="date" name="dia" id="dia" />
+                  </div>
+                </div>
+                <div class="col-3 col-6-small">
+                  <div class="form-field">
+                    <label for="categoriaId">Categoría</label>
+                    <select name="categoriaId" id="categoriaId">
+                      <option value="">Todas</option>
+                      <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-3 col-6-small">
+                  <div class="form-field">
+                    <label for="eventoId">Evento</label>
+                    <select name="eventoId" id="eventoId">
+                      <option value="">Todos</option>
+                      <option th:each="ev : ${eventos}" th:value="${ev.id}" th:text="${ev.titulo}"></option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="button"><i class="fas fa-chart-bar"></i>Generar reporte</button>
+              <small class="ayuda">Deja las fechas vacías para incluir todo el historial.</small>
+            </form>
+
+            <!-- Reporte seleccionado -->
+            <div th:if="${reporte != null}">
+              <h3 th:text="${reporte.tipoReporte.etiqueta}"></h3>
+              <p>
+                <span th:text="${reporte.parametrosFiltro}"></span> ·
+                Generado el <span th:text="${#temporals.format(reporte.fechaGeneracion, 'dd/MM/yyyy HH:mm')}"></span>
+              </p>
+
+              <!-- Gráfica -->
+              <div class="panel grafica" th:unless="${grafica.vacia}">
+                <h4 th:text="${grafica.titulo}"></h4>
+                <div class="leyenda" th:if="${grafica.series.size() > 1}">
+                  <span th:each="s, st : ${grafica.series}"><i class="muestra" th:classappend="${'serie' + st.index}"></i><span th:text="${s}"></span></span>
+                </div>
+                <div class="fila-grafica" th:each="b : ${grafica.barras}">
+                  <div class="etiqueta" th:text="${b.etiqueta}" th:title="${b.etiqueta}"></div>
+                  <div class="barras">
+                    <div class="barra-linea" th:each="s, st : ${grafica.series}">
+                      <span class="barra" th:classappend="${'serie' + st.index}" th:style="'width:' + ${b.ancho(st.index)} + '%'"></span>
+                      <span class="valor" th:text="${b.texto(st.index) + grafica.unidad}"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tabla-scroll">
+                <table class="tabla">
+                  <thead>
+                    <tr><th th:each="h : ${filas[0]}" th:text="${h}"></th></tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="f, st : ${filas}" th:unless="${st.first}" th:classappend="${f[0] == 'TOTAL'} ? 'fila-total'">
+                      <td th:each="v, c : ${f}">
+                        <strong th:if="${c.first}" th:text="${v}"></strong>
+                        <span th:unless="${c.first}" th:text="${v}"></span>
+                      </td>
+                    </tr>
+                    <tr th:if="${filas.size() <= 1}">
+                      <td th:colspan="${filas.isEmpty() ? 1 : filas[0].length}" class="vacio">Sin datos para los filtros seleccionados.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Vista previa del PDF y descarga -->
+              <h4>Vista previa del PDF</h4>
+              <iframe class="visor-pdf" th:src="@{/reporte/pdf/{id}(id=${reporte.id})}" title="Vista previa del reporte en PDF"></iframe>
+              <div class="barra-acciones fin">
+                <a th:href="@{/reporte/csv/{id}(id=${reporte.id})}" class="button alt"><i class="fas fa-file-csv"></i>Descargar CSV</a>
+                <a th:href="@{/reporte/pdf/{id}(id=${reporte.id},descargar=true)}" class="button"><i class="fas fa-file-pdf"></i>Descargar PDF</a>
+              </div>
+            </div>
+
+            <h3>Historial</h3>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr><th>ID</th><th>Tipo</th><th>Filtros</th><th>Generado</th><th>Operaciones</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="r : ${historial}">
+                    <td th:text="${r.id}"></td>
+                    <td><strong th:text="${r.tipoReporte.etiqueta}"></strong></td>
+                    <td th:text="${r.parametrosFiltro}"></td>
+                    <td th:text="${#temporals.format(r.fechaGeneracion, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                      <div class="acciones">
+                        <a th:href="@{/reporte/listareporte(id=${r.id})}" class="button small alt" title="Ver"><i class="fas fa-eye"></i></a>
+                        <a th:href="@{/reporte/pdf/{id}(id=${r.id},descargar=true)}" class="button small alt" title="PDF"><i class="fas fa-file-pdf"></i></a>
+                        <a th:href="@{/reporte/csv/{id}(id=${r.id})}" class="button small alt" title="CSV"><i class="fas fa-file-csv"></i></a>
+                        <a th:href="@{/reporte/eliminar/{id}(id=${r.id})}" class="button small alt" onclick="return confirm('¿Eliminar este reporte del historial?');" title="Eliminar"><i class="fas fa-trash"></i></a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(historial)}">
+                    <td colspan="5" class="vacio">Aún no se ha generado ningún reporte.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+<script>
+  // Muestra "Desde/Hasta" o "Día" según el periodo elegido
+  function cambiarModo() {
+    const dia = document.querySelector('input[name="modo"]:checked').value === 'dia';
+    document.querySelectorAll('.campo-rango').forEach(e => e.hidden = dia);
+    document.querySelectorAll('.campo-dia').forEach(e => e.hidden = !dia);
+  }
+</script>
+</body>
+</html>

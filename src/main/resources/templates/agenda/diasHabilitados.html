@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Días habilitados')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('agenda')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Días habilitados</h2>
+            <p>Por regla no se agendan eventos en sábado ni domingo. Aquí el administrador puede habilitar
+              un fin de semana concreto como excepción.</p>
+
+            <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+            <div th:if="${error != null}" class="alert danger" th:text="${error}" role="alert"></div>
+
+            <form class="panel" th:action="@{/agenda/dias-habilitados}" method="post">
+              <div class="row gtr-50">
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="fecha">Sábado o domingo a habilitar</label>
+                    <input type="date" name="fecha" id="fecha" th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" required />
+                  </div>
+                </div>
+                <div class="col-8 col-12-small">
+                  <div class="form-field">
+                    <label for="motivo">Motivo</label>
+                    <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="Ej. Torneo deportivo interinstitucional" />
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="button"><i class="fas fa-calendar-plus"></i>Habilitar día</button>
+            </form>
+
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Día</th>
+                    <th>Motivo</th>
+                    <th>Operaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="d : ${dias}">
+                    <td><strong th:text="${#temporals.format(d.fecha, 'dd/MM/yyyy')}"></strong></td>
+                    <td th:text="${d.fecha.dayOfWeek.name() == 'SATURDAY'} ? 'Sábado' : 'Domingo'"></td>
+                    <td th:text="${d.motivo}"></td>
+                    <td>
+                      <div class="acciones">
+                        <a th:href="@{/agenda/dias-habilitados/eliminar/{id}(id=${d.id})}" class="button small alt" onclick="return confirm('¿Quitar este día de los habilitados?');" title="Quitar"><i class="fas fa-trash"></i></a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(dias)}">
+                    <td colspan="4" class="vacio">No hay fines de semana habilitados.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="barra-acciones">
+              <a th:href="@{/agenda/listaagenda}" class="button alt"><i class="fas fa-arrow-left"></i>Regresar a la Agenda</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

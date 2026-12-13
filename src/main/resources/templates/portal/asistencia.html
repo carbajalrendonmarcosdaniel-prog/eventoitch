@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Mi asistencia')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('mi-asistencia')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Mi asistencia</h2>
+            <p>Días en que se registró tu entrada a cada evento.</p>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr><th>Fecha</th><th>Evento</th><th>Hora de entrada</th><th>Registro</th><th>Asistió</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="a : ${asistencias}">
+                    <td th:text="${#temporals.format(a.fechaAsistencia, 'dd/MM/yyyy')}"></td>
+                    <td><strong th:text="${a.evento.titulo}"></strong></td>
+                    <td th:text="${#temporals.format(a.fechaHoraEntrada, 'HH:mm')}"></td>
+                    <td th:text="${a.metodoValidacion}"></td>
+                    <td><span class="badge" th:classappend="${a.asistio} ? 'ok' : 'danger'" th:text="${a.asistio} ? 'Sí' : 'No'"></span></td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(asistencias)}">
+                    <td colspan="5" class="vacio">Aún no hay asistencias registradas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

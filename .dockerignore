@@ -1,0 +1,7 @@
+.git/
+.idea/
+.settings/
+.classpath
+.project
+_respaldo_sin_usar/
+*.log

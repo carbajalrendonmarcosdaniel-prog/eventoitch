@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Asistencia de alumnos')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('consulta-asistencia')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Asistencia de alumnos</h2>
+            <p>Busca por evento, nombre o número de control y, si quieres, por día. Solo consulta.</p>
+            <form class="buscador" th:action="@{/consulta/asistencia}" method="get">
+              <div class="row gtr-50">
+                <div class="col-5 col-12-small">
+                  <div class="form-field">
+                    <label for="eventoId">Evento</label>
+                    <select name="eventoId" id="eventoId" required>
+                      <option value="">Seleccione un evento...</option>
+                      <option th:each="ev : ${eventos}" th:value="${ev.id}" th:text="${ev.titulo}"
+                              th:selected="${eventoId != null and eventoId == ev.id}"></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="texto">Alumno (nombre o no. de control)</label>
+                    <input type="text" name="texto" id="texto" th:value="${texto}" />
+                  </div>
+                </div>
+                <div class="col-3 col-12-small">
+                  <div class="form-field">
+                    <label for="fecha">Día</label>
+                    <input type="date" name="fecha" id="fecha" th:value="${fecha}" />
+                  </div>
+                </div>
+              </div>
+              <div class="acciones">
+                <button type="submit" class="button small with-text"><i class="fas fa-search"></i>Buscar</button>
+                <a th:href="@{/consulta/asistencia}" class="button small alt with-text"><i class="fas fa-eraser"></i>Limpiar</a>
+              </div>
+            </form>
+
+            <div th:if="${registros != null}">
+              <h3 th:text="${evento.titulo + ' — ' + registros.size() + ' registro(s)'}"></h3>
+              <div class="tabla-scroll">
+                <table class="tabla">
+                  <thead>
+                    <tr><th>Fecha</th><th>Participante</th><th>No. control / RFC</th><th>Tipo</th><th>Entrada</th><th>Registro</th><th>Asistió</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="a : ${registros}">
+                      <td th:text="${#temporals.format(a.fechaAsistencia, 'dd/MM/yyyy')}"></td>
+                      <td><strong th:text="${a.estudiante}"></strong></td>
+                      <td th:text="${a.inscripcion.numeroControl}"></td>
+                      <td><span class="badge info" th:text="${a.inscripcion.tipoParticipante}"></span></td>
+                      <td th:text="${#temporals.format(a.fechaHoraEntrada, 'HH:mm')}"></td>
+                      <td th:text="${a.metodoValidacion}"></td>
+                      <td><span class="badge" th:classappend="${a.asistio} ? 'ok' : 'danger'" th:text="${a.asistio} ? 'Sí' : 'No'"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(registros)}">
+                      <td colspan="7" class="vacio">Sin registros con esos filtros.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

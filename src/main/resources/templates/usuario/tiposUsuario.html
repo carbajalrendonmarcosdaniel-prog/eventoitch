@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Tipos de usuario')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('usuarios')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Tipos de usuario</h2>
+            <p>Catálogo de roles. Cada usuario tiene un tipo, y su cuenta de acceso (tabla autenticación) toma ese rol.</p>
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr><th>ID</th><th>Tipo</th><th>Qué puede hacer</th><th>Usuarios activos</th></tr>
+                </thead>
+                <tbody>
+                  <tr th:each="e : ${conteo}">
+                    <td th:text="${e.key.id}"></td>
+                    <td><span class="badge info" th:text="${e.key.nombre}"></span></td>
+                    <td th:text="${e.key.descripcion}"></td>
+                    <td>
+                      <a th:href="@{/usuario/listausuario(tipoId=${e.key.id})}" th:text="${e.value}"></a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="barra-acciones">
+              <a th:href="@{/usuario/listausuario}" class="button alt"><i class="fas fa-arrow-left"></i>Volver a usuarios</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

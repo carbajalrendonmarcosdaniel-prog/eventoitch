@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Formulario de Evento')}"></head>
+<body>
+<div id="page-wrapper">
+  <div th:replace="~{fragments/header :: header('eventos')}"></div>
+  <div id="main">
+    <div class="container">
+      <div class="row main-row">
+        <div class="col-12">
+          <section>
+            <h2>Eventos</h2>
+            <p>Registro / Edición de Evento</p>
+            <form th:action="@{/evento/guardar}" method="post" th:object="${evento}">
+              
+              <!-- Alerta de validación de lógica de negocio (Cupo vs Capacidad) -->
+              <div th:if="${error != null}" class="alert danger" role="alert" th:text="${error}"></div>
+              
+              <input type="hidden" th:field="*{id}" />
+              
+              <div class="row gtr-50">
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="titulo">Título del Evento</label>
+                    <input type="text" th:field="*{titulo}" id="titulo" required />
+                  </div>
+                </div>
+                
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="descripcion">Descripción</label>
+                    <textarea th:field="*{descripcion}" id="descripcion" rows="3"></textarea>
+                  </div>
+                </div>
+                
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="categoria">Categoría</label>
+                    <select th:field="*{categoria.id}" id="categoria" required>
+                      <option value="">Seleccione...</option>
+                      <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}"></option>
+                    </select>
+                  </div>
+                </div>
+                
+                <!-- SECCIÓN DE ESPACIO / RECINTO CORREGIDA Y UNIFICADA -->
+                <div class="col-6 col-12-small">
+                  <div class="form-field">
+                    <label for="espacio">Espacio / Recinto</label>
+                    
+                    <select th:if="${evento.id == null}" th:field="*{espacio.id}" id="espacio" required
+                            onchange="const op = this.options[this.selectedIndex]; const cap = op.getAttribute('data-cap'); if(cap){ document.getElementById('cupoMaximo').max = cap; document.getElementById('cupoMaximo').placeholder = 'Máx: ' + cap; } const aire = op.getAttribute('data-aire'); document.getElementById('aireLibreMostrado').value = aire === null ? 'Según el espacio elegido' : (aire === 'true' ? 'Sí' : 'No');">
+                        <option value="">Seleccione...</option>
+                        <option th:each="esp : ${espacios}"
+                                th:value="${esp.id}"
+                                th:data-cap="${esp.capacidad}"
+                                th:data-aire="${esp.esAlAireLibre == true}"
+                                th:text="${esp.nombre + ' (Capacidad máx: ' + esp.capacidad + ')'}"></option>
+                    </select>
+
+                    <div th:if="${evento.id != null}">
+                        <input type="hidden" th:field="*{espacio.id}" />
+                        <input type="text" th:value="${evento.espacio != null ? evento.espacio.nombre + ' (Capacidad máx: ' + evento.espacio.capacidad + ')' : 'Sin espacio'}" disabled />
+                        <small class="ayuda">El lugar ya está asignado y no es modificable desde aquí.</small>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="organizador">Organizador</label>
+                    <input type="text" th:field="*{organizador}" id="organizador" placeholder="Nombre o Depto" />
+                  </div>
+                </div>
+                
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <label for="cupoMaximo">Cupo Máximo</label>
+                    <input type="number" th:field="*{cupoMaximo}" id="cupoMaximo" min="1" required />
+                  </div>
+                </div>
+                
+                <div class="col-4 col-12-small">
+                  <div class="form-field">
+                    <!-- No se edita: lo determina el espacio (se toma del recinto al guardar) -->
+                    <label for="aireLibreMostrado">¿Al aire libre?</label>
+                    <input type="text" id="aireLibreMostrado" disabled
+                           th:value="${evento.espacio != null and evento.espacio.id != null} ? (${evento.espacio.esAlAireLibre == true} ? 'Sí' : 'No') : 'Según el espacio elegido'" />
+                    <small class="ayuda">Lo determina el espacio.</small>
+                  </div>
+                </div>
+                
+                <div class="col-12">
+                  <div class="form-field">
+                    <label for="estado">Estado del Evento</label>
+                    <select th:field="*{estado}" id="estado">
+                      <option value="PROGRAMADO">PROGRAMADO</option>
+                      <option value="EN_RIESGO">EN_RIESGO</option>
+                      <option value="MANTENIDO">MANTENIDO</option>
+                      <option value="REPROGRAMADO">REPROGRAMADO</option>
+                      <option value="CAMBIO_UBICACION">CAMBIO_UBICACION</option>
+                      <option value="CANCELADO">CANCELADO</option>
+                      <option value="FINALIZADO">FINALIZADO</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="barra-acciones">
+                <a th:href="@{/evento/listarevento}" class="button alt"><i class="fas fa-arrow-left"></i>Cancelar</a>
+                <button type="submit" class="button"><i class="fas fa-save"></i>Guardar</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>
